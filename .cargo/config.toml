@@ -1,0 +1,3 @@
+# O ecossistema rats compila com pelo menos cinco jobs.
+[build]
+jobs = 5

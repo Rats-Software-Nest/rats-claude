@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=rtc
+GenericName=rats-claude
+Comment=Interface rats para o Claude Code
+Exec=@ABRIR@ @PASTA@
+Path=@TRABALHO@
+Icon=rtc
+Terminal=false
+Categories=Development;
+Keywords=claude;agente;terminal;tui;rats;rtc;
+StartupNotify=true
+StartupWMClass=rtc
