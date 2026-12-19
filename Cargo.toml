@@ -1,0 +1,60 @@
+[package]
+name = "rats-claude"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+description = "rtc: interface rats para o Claude Code, em Rust, no terminal e em janela wgpu"
+license = "MIT"
+repository = "https://github.com/Rats-Software-Nest/rats-claude"
+publish = false
+
+[lib]
+name = "rats_claude"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rtc"
+path = "src/main.rs"
+
+[dependencies]
+ratatui = "0.30"
+crossterm = { version = "0.29", features = ["event-stream", "bracketed-paste"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "io-util", "sync", "time", "fs"] }
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+chrono = "0.4"
+regex = "1"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"] }
+unicode-width = "0.2"
+unicode-segmentation = "1"
+pulldown-cmark = { version = "0.12", default-features = false }
+syntect = { version = "5", default-features = false, features = ["default-syntaxes", "parsing", "regex-fancy"] }
+libc = "0.2"
+rand = "0.8"
+# As notificações do sistema saem por uma conexão própria com o D-Bus (veja ``src/avisos.rs``).
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+ratatui-wgpu = { version = "0.6", default-features = false, optional = true }
+winit = { version = "0.30", optional = true }
+ttf-parser = { version = "0.25", optional = true }
+alacritty_terminal = { version = "0.26", default-features = false }
+bytemuck = { version = "1", features = ["derive"], optional = true }
+
+# Bibliotecas do ecossistema rats (Rats-Software-Nest), pela branch de integração.
+rats-core = { git = "https://github.com/Rats-Software-Nest/rats-core", branch = "main" }
+rats-theme = { git = "https://github.com/Rats-Software-Nest/rats-theme", branch = "main" }
+rats-config = { git = "https://github.com/Rats-Software-Nest/rats-config", branch = "main" }
+rats-assets = { git = "https://github.com/Rats-Software-Nest/rats-assets", branch = "main" }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+
+[features]
+# Modo janela (--janela): o rtc numa janela própria, sem terminal, renderizado via wgpu.
+janela = ["dep:ratatui-wgpu", "dep:winit", "dep:ttf-parser", "dep:bytemuck"]
