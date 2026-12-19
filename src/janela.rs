@@ -85,9 +85,18 @@ fn fonte_rats() -> Option<(String, Option<String>)> {
     let achada = |padrao: &str| {
         let f = saida("fc-match", &["-f", "%{family}\t%{file}", padrao])?;
         let (nomes, arquivo) = f.split_once('\t')?;
-        (nomes.split(',').any(|n| n.trim() == familia) && (arquivo.ends_with(".ttf") || arquivo.ends_with(".otf"))).then(|| arquivo.to_string())
+        (mesma_familia(nomes, familia) && (arquivo.ends_with(".ttf") || arquivo.ends_with(".otf"))).then(|| arquivo.to_string())
     };
     Some((achada(familia)?, achada(&format!("{familia}:bold"))))
+}
+
+/// Se uma das famílias que o ``fc-match`` deu (separadas por vírgula) é ``familia``, comparando
+/// como o fontconfig compara: sem os espaços e sem caixa. O Nerd Fonts instala a fonte oficial
+/// como "MonaspiceXe Nerd Font Mono", e não com o espaço do nome da identidade visual.
+fn mesma_familia(nomes: &str, familia: &str) -> bool {
+    let normal = |s: &str| s.chars().filter(|c| !c.is_whitespace()).flat_map(char::to_lowercase).collect::<String>();
+    let alvo = normal(familia);
+    nomes.split(',').any(|n| normal(n) == alvo)
 }
 
 enum Evento {
@@ -650,5 +659,21 @@ fn rodar_janela(mut cfg: app::Config, runtime: Arc<tokio::runtime::Runtime>, tok
     match janela.erro.take() {
         Some(e) => Err(e),
         None => Ok(()),
+    }
+}
+
+#[cfg(test)]
+mod testes {
+    use super::mesma_familia;
+
+    /// O nome que o Nerd Fonts instala, sem o espaço, e o apelido curto contam como a fonte
+    /// oficial; outra família, não.
+    #[test]
+    fn familia_oficial_sem_espacos_e_sem_caixa() {
+        let oficial = rats_assets::FONT_FAMILY;
+        assert!(mesma_familia("MonaspiceXe Nerd Font Mono,MonaspiceXe NFM", oficial));
+        assert!(mesma_familia("monaspice xe nerd font mono", oficial));
+        assert!(!mesma_familia("MonaspiceXe Nerd Font,MonaspiceXe NF", oficial));
+        assert!(!mesma_familia("DejaVu Sans Mono", oficial));
     }
 }
