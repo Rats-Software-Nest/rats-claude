@@ -185,15 +185,16 @@ impl Janela {
 
         // A principal é a primeira que abrir: a escolhida no ``RTC_FONTE``, a oficial do rats, a
         // do sistema ou uma das reservas.
-        let (escolhida, negrito_escolhido) = match escolhida {
-            Some(e) => (Some(e), None),
-            None => match fonte_rats() {
-                Some((regular, negrito)) => (Some(regular), negrito),
-                None => (None, sistema.negrito),
-            },
+        // A oficial só entra se a regular dela abre de verdade; senão, vale a do sistema inteira
+        // (a regular e a negrito), sem misturar a negrito da oficial com outra família.
+        let rats = if escolhida.is_none() { fonte_rats() } else { None };
+        let rats = rats.filter(|(regular, _)| self.ler_fonte(regular).is_some_and(|d| Font::new(d).is_some() && largura_m(d, px).is_some()));
+        let (principal, negrito_sistema) = match (escolhida, rats) {
+            (Some(e), _) => (Some(e), None),
+            (None, Some((regular, negrito))) => (Some(regular), negrito),
+            (None, None) => (sistema.regular, sistema.negrito),
         };
-        let negrito_sistema = negrito_escolhido;
-        let candidatas: Vec<String> = escolhida.or(sistema.regular).into_iter().chain(FONTES_RESERVA.iter().map(|c| c.to_string())).collect();
+        let candidatas: Vec<String> = principal.into_iter().chain(FONTES_RESERVA.iter().map(|c| c.to_string())).collect();
         let mut lidas = Vec::new();
         for c in &candidatas {
             if let Some(d) = self.ler_fonte(c)
