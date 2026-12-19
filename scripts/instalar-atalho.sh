@@ -10,7 +10,7 @@
 #
 # Sem --terminal, o atalho abre o rtc no modo janela (`rtc --janela`), sem terminal. Ele
 # roda o comando `rtc` instalado com a feature janela:
-# `cargo install --path . --features janela`.
+# `cargo install --locked --path . --features janela`.
 set -eu
 
 modo=janela
@@ -66,13 +66,13 @@ case $comando in
   *) comando=$(pwd)/$comando ;;
 esac
 if [ ! -x "$comando" ]; then
-  echo "rtc não está instalado. Rode antes: cargo install --path <pasta do clone> --features janela" >&2
+  echo "rtc não está instalado. Rode antes: cargo install --locked --path <pasta do clone> --features janela" >&2
   exit 1
 fi
 # O modo janela só existe com a feature janela. Sem ela, o --janela dá erro e o atalho abriria e
 # fecharia sem mostrar nada. O --help depois do --janela sai sem abrir janela.
 if [ "$modo" = janela ] && ! "$comando" --janela --help >/dev/null 2>&1; then
-  echo "O rtc instalado não tem o modo janela. Rode antes: cargo install --path <pasta do clone> --features janela" >&2
+  echo "O rtc instalado não tem o modo janela. Rode antes: cargo install --locked --path <pasta do clone> --features janela" >&2
   echo "Ou instale o atalho no terminal: sh scripts/instalar-atalho.sh --terminal" >&2
   exit 1
 fi

@@ -242,6 +242,11 @@ versão quando a pessoa pede. O número é automático: sai do tipo das linhas d
 - **O PR da versão não passa pelo `## Do fim da implementação ao merge`**: ele só tem o número e o
   título da seção, feitos pelo script, que roda os testes e compila antes de abri-lo.
 
+O script usa o `gh` com login e comandos que dependem da API GraphQL do GitHub (`gh repo view`,
+`gh pr create`, `gh pr merge`), e por isso roda na máquina da pessoa, e não numa sessão do Claude
+Code na nuvem, onde só a API REST (`gh api`) funciona. Na nuvem, a sessão faz os mesmos passos à
+mão pela REST: o PR da versão, o merge, o avanço da `main`, a tag e a release com o pacote.
+
 O script recusa rodar na pasta do clone, com mudança fora de commit, fora da `origin/develop`, com
 item de `## Não lançado` fora das três subseções, com a branch `versao-X.Y.Z` já no remoto, sem
 nada a lançar, quando a versão do `Cargo.toml` ainda não saiu por inteiro (sem tag no remoto ou

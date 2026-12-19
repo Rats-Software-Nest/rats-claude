@@ -162,69 +162,71 @@ mod rats {
         "rose", "peach", "lavender", "ivory", "bright_coral", "bright_sage", "bright_honey", "bright_sky", "bright_orchid", "bright_mint",
     ];
 
-    fn cor(nome: &str) -> Color {
-        TEMA.color(nome).unwrap_or_else(|| panic!("rats Original sem a cor {nome}"))
+    // Um nome que a ``rats-theme`` deixar de ter (o esquema dela ainda é proposta) faz o tema
+    // inteiro voltar ``None``, e quem chama cai no Dracula, em vez de o rtc não abrir.
+    fn cor(nome: &str) -> Option<Color> {
+        TEMA.color(nome)
     }
 
-    fn ui(papel: &str) -> Color {
-        TEMA.ui(papel).unwrap_or_else(|| panic!("rats Original sem o papel {papel}"))
+    fn ui(papel: &str) -> Option<Color> {
+        TEMA.ui(papel)
     }
 
-    fn sintaxe(papel: &str) -> Color {
-        TEMA.syntax(papel).unwrap_or_else(|| panic!("rats Original sem o realce {papel}"))
+    fn sintaxe(papel: &str) -> Option<Color> {
+        TEMA.syntax(papel)
     }
 
-    pub fn paleta() -> Paleta {
-        Paleta {
-            fg: ui("foreground"),
-            brilho: ui("primary_action"),
-            apagado: ui("muted"),
-            fundo: ui("background"),
-            superficie: ui("surface"),
-            superficie2: ui("overlay"),
-            linha: ui("selection"),
-            selecao: ui("selection"),
-            trilho: ui("border"),
-            escuro: ui("surface"),
-            sucesso: ui("success"),
-            erro: ui("error"),
-            aviso: ui("warning"),
-            info: ui("info"),
-            acento: ui("focus"),
-            andamento: cor("peach"),
-            mais: ui("success"),
-            menos: ui("error"),
-            negrito: cor("bright_honey"),
-            italico: cor("orchid"),
-            link: cor("sky"),
-            citacao: cor("mint"),
-            marcador: ui("brand_accent"),
-            sintaxe_chave: sintaxe("keyword"),
-            sintaxe_cadeia: sintaxe("string"),
-            sintaxe_numero: sintaxe("number"),
-            sintaxe_comentario: sintaxe("comment"),
-            sintaxe_funcao: sintaxe("function"),
-            sintaxe_tipo: sintaxe("type"),
-        }
+    pub fn paleta() -> Option<Paleta> {
+        Some(Paleta {
+            fg: ui("foreground")?,
+            brilho: ui("primary_action")?,
+            apagado: ui("muted")?,
+            fundo: ui("background")?,
+            superficie: ui("surface")?,
+            superficie2: ui("overlay")?,
+            linha: ui("selection")?,
+            selecao: ui("selection")?,
+            trilho: ui("border")?,
+            escuro: ui("surface")?,
+            sucesso: ui("success")?,
+            erro: ui("error")?,
+            aviso: ui("warning")?,
+            info: ui("info")?,
+            acento: ui("focus")?,
+            andamento: cor("peach")?,
+            mais: ui("success")?,
+            menos: ui("error")?,
+            negrito: cor("bright_honey")?,
+            italico: cor("orchid")?,
+            link: cor("sky")?,
+            citacao: cor("mint")?,
+            marcador: ui("brand_accent")?,
+            sintaxe_chave: sintaxe("keyword")?,
+            sintaxe_cadeia: sintaxe("string")?,
+            sintaxe_numero: sintaxe("number")?,
+            sintaxe_comentario: sintaxe("comment")?,
+            sintaxe_funcao: sintaxe("function")?,
+            sintaxe_tipo: sintaxe("type")?,
+        })
     }
 
-    pub fn matizes() -> Matizes {
-        Matizes {
-            vermelho: cor("coral"),
-            laranja: cor("peach"),
-            amarelo: cor("honey"),
-            verde: cor("sage"),
-            azul: cor("sky"),
-            ciano: cor("mint"),
-            rosa: cor("rose"),
-            roxo: cor("orchid"),
-            cinza: cor("muted"),
-        }
+    pub fn matizes() -> Option<Matizes> {
+        Some(Matizes {
+            vermelho: cor("coral")?,
+            laranja: cor("peach")?,
+            amarelo: cor("honey")?,
+            verde: cor("sage")?,
+            azul: cor("sky")?,
+            ciano: cor("mint")?,
+            rosa: cor("rose")?,
+            roxo: cor("orchid")?,
+            cinza: cor("muted")?,
+        })
     }
 
     #[cfg(test)]
     pub fn espec() -> Vec<Color> {
-        NOMES.iter().map(|n| cor(n)).collect()
+        NOMES.iter().map(|n| cor(n).expect("cor oficial")).collect()
     }
 }
 
@@ -1263,7 +1265,7 @@ pub fn paleta(fosforo: &str) -> Paleta {
         "nightfox" => nightfox::PALETA,
         "material" => material::PALETA,
         "dracula" => dracula::PALETA,
-        _ => rats::paleta(),
+        _ => rats::paleta().unwrap_or(dracula::PALETA),
     }
 }
 
@@ -1282,7 +1284,7 @@ pub fn matizes(fosforo: &str) -> Option<Matizes> {
         "nightfox" => Some(nightfox::MATIZES),
         "material" => Some(material::MATIZES),
         "dracula" => Some(dracula::MATIZES),
-        _ => Some(rats::matizes()),
+        _ => Some(rats::matizes().unwrap_or(dracula::MATIZES)),
     }
 }
 
@@ -1519,6 +1521,7 @@ mod testes {
     /// O rats Original só usa as 26 cores oficiais do ``rats-theme``.
     #[test]
     fn rats_original_so_com_as_cores_oficiais() {
+        assert!(rats::paleta().is_some() && rats::matizes().is_some(), "a rats-theme tem todos os nomes que o rtc usa");
         let espec = rats::espec();
         assert_eq!(espec.len(), 26);
         for c in todas("rats-original") {

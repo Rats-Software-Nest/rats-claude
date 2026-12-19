@@ -233,7 +233,7 @@ diz o tamanho da imagem, o markdown fica como `[imagem: texto]` e o diagrama, co
 ## Atalho no menu de aplicativos
 
 ```sh
-cargo install --path ~/rats/software/projetos/rats-claude --features janela   # instala o rtc em ~/.cargo/bin
+cargo install --locked --path ~/rats/software/projetos/rats-claude --features janela   # instala o rtc em ~/.cargo/bin
 sh scripts/instalar-atalho.sh                            # ícone e atalho no menu (só ~/.local/share)
 ```
 
@@ -245,7 +245,7 @@ como antes: `sh scripts/instalar-atalho.sh --terminal`. Se o modo janela não ab
 wgpu use, por exemplo), o motivo aparece numa notificação do sistema. Ele não vai para a área de
 trabalho. Os avisos do sistema usam o mesmo ícone. Sem pasta, ele abre no último projeto usado;
 para abrir sempre numa pasta: `sh scripts/instalar-atalho.sh ~/Projects`. Depois de atualizar o código, rode de novo o
-`cargo install --path ~/rats/software/projetos/rats-claude --features janela`; o atalho continua o mesmo.
+`cargo install --locked --path ~/rats/software/projetos/rats-claude --features janela`; o atalho continua o mesmo.
 
 ## Versões
 
